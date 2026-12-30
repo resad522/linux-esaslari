@@ -14,6 +14,30 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* */ } drawNav(); };
   const count = ch => ch.units.reduce((s, u) => [s[0] + Math.min(prog[u.id] || 0, u.tasks.length), s[1] + u.tasks.length], [0, 0]);
 
+  /* ---- irəliləyişi başqa ünvana və ya cihaza köçürmək ---- */
+  const SITE = 'https://resad522.github.io/linux-esaslari/', onSite = location.href.startsWith(SITE);
+  const UNITS = CH.flatMap(c => c.units);
+  const moveLink = () => SITE + '?k=1#/kocur/' + UNITS.filter(u => prog[u.id] > 0).map(u => `${u.id}:${Math.min(prog[u.id], u.tasks.length)}`).join(',');
+  let moved = null;
+  /* linkdəki rəqəm yalnız indikindən böyükdürsə götürülür, yəni heç nə azalmır */
+  function receive(code) {
+    let ok = false;
+    code.split(',').forEach(x => {
+      const [id, n] = x.split(':'), u = UNITS.find(y => y.id === id), v = Math.min(parseInt(n, 10) || 0, u ? u.tasks.length : 0);
+      if (v > 0) { ok = true; if (v > (prog[id] || 0)) prog[id] = v; }
+    });
+    moved = ok ? 'İrəliləyişin köçürüldü. Qaldığın yerdən davam edə bilərsən.' : 'Bu linkdə irəliləyiş yoxdur. Onu yenidən yarat.';
+    save();
+  }
+  function mover() {
+    if (!onSite) return $('a', { class: 'second', href: moveLink() }, 'İrəliləyişi GitHub saytına köçür');
+    return $('button', { type: 'button', onclick: async e => {
+      const b = e.currentTarget, note = b.closest('.col').querySelector('.moved');
+      try { await navigator.clipboard.writeText(moveLink()); note.textContent = 'Link kopyalandı. Onu başqa cihazda və ya brauzerdə aç.'; }
+      catch (err) { note.textContent = 'Kopyalamaq alınmadı. Bu linki özün kopyala: ' + moveLink(); }
+    } }, 'Başqa cihaza köçür');
+  }
+
   /* ---- mətn ---- */
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const PERM = /^[-d]?(?:[r-][w-][xsStT-]){1,3}\+?$/;
@@ -169,7 +193,8 @@
     const done = CH.some(c => count(c)[0]), next = CH.find(c => { const [a, b] = count(c); return a < b; }) || CH[0];
     return $('div', { class: 'col' }, $('h1', {}, 'Linux-u yazaraq öyrən'),
       $('p', { class: 'lead' }, 'Hər mövzu qısa izahla başlayır, altında kiçik terminal var. Əmri özün yazırsan, səhv edəndə nəyin və niyə səhv olduğunu oxuyursan.'),
-      $('a', { class: 'primary', href: '#/' + next.id }, done ? 'Davam et: ' + next.title : 'Birinci mövzudan başla'),
+      $('div', { class: 'go' }, $('a', { class: 'primary', href: '#/' + next.id }, done ? 'Davam et: ' + next.title : 'Birinci mövzudan başla'), done ? mover() : null),
+      $('p', { class: 'moved', role: 'status' }, moved || ''),
       $('div', { class: 'rule' }, $('h2', {}, 'Mövzular')),
       $('ol', { class: 'toc' }, ...CH.map((c, i) => $('li', {}, $('a', { href: '#/' + c.id }, $('span', { class: 'i' }, no(i)), $('b', {}, c.title), stat(c, 'p'), $('span', { class: 's' }, c.sub))))),
       $('div', { class: 'rule' }, $('h2', {}, 'Başlamazdan əvvəl')), $('div', { class: 'src md', html: md(`Terminal simulyasiyadır: heç bir əmr kompüterinə toxunmur, buradakı açar, parol və hash-lər uydurmadır. İstədiyini sına, pozsan "Yenidən başla" bərpa edir.
@@ -187,6 +212,7 @@ Dərslər layihənin mövzularını əhatə edir, layihə tapşırıqlarının v
   }
   function route(first) {
     if (location.hash && !location.hash.startsWith('#/')) return;
+    if (location.hash.startsWith('#/kocur/')) { const code = location.hash.slice(8).replace(/%3A/gi, ":").replace(/%2C/gi, ","); history.replaceState(null, '', location.pathname + '#/'); receive(code); } else if (first !== true) moved = null;
     const id = location.hash.split('/')[1], c = CH.find(x => x.id === id);
     main.replaceChildren(c ? chapter(c) : home());
     document.title = (c ? c.title + ' · ' : '') + 'Linux əsasları';

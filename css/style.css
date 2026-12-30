@@ -147,3 +147,9 @@ button:hover { background: var(--soft); }
 }
 @media (prefers-reduced-motion: no-preference) { .say { animation: in .18s ease-out; } @keyframes in { from { opacity: 0; transform: translateY(-4px); } } }
 code.nw { white-space: nowrap; }
+.go { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.second { border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; padding: .7rem 1.15rem; border-radius: 8px; }
+.second:hover { background: var(--soft); }
+.go button { padding: .85rem 1.15rem; }
+.moved { margin: .8rem 0 0; color: var(--ok); font-weight: 600; overflow-wrap: anywhere; }
+.moved:empty { display: none; }
