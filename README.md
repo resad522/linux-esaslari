@@ -1,12 +1,14 @@
 # Linux əsasları: yazaraq öyrən
 
+**Sayt:** https://resad522.github.io/linux-esaslari/
+
 Azərbaycan dilində interaktiv dərslər. Hər mövzu qısa izahla başlayır, altında kiçik terminal var. Əmr səhv olanda sayt nəyin və niyə səhv olduğunu izah edir.
 
 Mövzular: terminal, VPN və SSH, fayl sistemi, icazələr, SUID/SGID/Sticky, `find`, `grep` və regex, ACL, skriptlər, yekun audit məşqi.
 
 ## Açmaq
 
-`index.html` faylını brauzerdə aç. Quraşdırma lazım deyil.
+Yuxarıdakı linkə keç. Öz kompüterində açmaq üçün `index.html` faylını brauzerdə aç, quraşdırma lazım deyil.
 
 ## Fayllar
 
