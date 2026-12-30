@@ -1,0 +1,7 @@
+test/*.out
+test/real.lf
+# Laboratoriya sirləri heç vaxt yüklənməməlidir
+*.ovpn
+id_*
+*_key
+*.pem
